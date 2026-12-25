@@ -1,0 +1,1 @@
+{ "name": "amount-in-words-gcc", "version": "1.0.0", "description": "Gulf currency amounts in English and Arabic words", "license": "MIT", "author": "Faijas Thacharakkal", "private": true, "main": "words.js", "scripts": { "test": "node --test" } }

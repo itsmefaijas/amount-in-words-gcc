@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Amount in Words: OMR, AED, SAR, QAR, BHD, KWD in English and Arabic</title>
+  <meta name="description" content="Write any Gulf currency amount in English and Arabic words for cheques, invoices and receipts. Free, works offline, nothing is sent anywhere.">
+  <meta property="og:title" content="Amount in Words for Gulf currencies (English + Arabic)">
+  <meta property="og:description" content="OMR with baisa, AED with fils and more, ready to copy onto a cheque or invoice.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top"><h1>Amount in Words</h1><span lang="ar" dir="rtl">المبلغ كتابةً</span></header>
+  <main>
+    <p class="lead">Type an amount and get it in English and Arabic words, ready for a cheque, invoice or receipt.</p>
+    <form id="form" class="card" onsubmit="return false">
+      <div class="row">
+        <label class="field"><span>Amount</span><input id="amount" inputmode="decimal" autocomplete="off" placeholder="3500.250" value="3500.250"></label>
+        <label class="field"><span>Currency</span>
+          <select id="currency">
+            <option value="OMR">OMR, Omani Rial (3 decimals)</option>
+            <option value="AED">AED, UAE Dirham (2 decimals)</option>
+            <option value="SAR">SAR, Saudi Riyal (2 decimals)</option>
+            <option value="QAR">QAR, Qatari Riyal (2 decimals)</option>
+            <option value="BHD">BHD, Bahraini Dinar (3 decimals)</option>
+            <option value="KWD">KWD, Kuwaiti Dinar (3 decimals)</option>
+          </select>
+        </label>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="only" checked> Add "Only" / فقط … لا غير</label>
+        <label><input type="checkbox" id="upper"> English in CAPITALS</label>
+      </div>
+      <p id="error" class="error" role="alert" hidden></p>
+    </form>
+    <section class="card" aria-live="polite">
+      <h2>English</h2>
+      <div class="outrow"><output id="en"></output><button type="button" data-copy="en">Copy</button></div>
+      <h2>العربية</h2>
+      <div class="outrow" dir="rtl"><output id="ar" lang="ar"></output><button type="button" data-copy="ar">نسخ</button></div>
+      <p class="muted" id="digits"></p>
+    </section>
+    <section class="card">
+      <h2>Notes</h2>
+      <ul>
+        <li>Minor units: OMR, BHD and KWD have 1000 (baisa or fils); AED, SAR and QAR have 100 (fils, halala, dirham).</li>
+        <li>Arabic numbers follow the gender of the noun (for example ثلاثة ريالات but ثلاث بيسات). The currency name is written in the form usually used on cheques.</li>
+        <li>You can type Arabic-Indic digits too (٣٥٠٠٫٢٥٠). Commas are ignored.</li>
+        <li>Always check the words before you sign a cheque.</li>
+      </ul>
+    </section>
+  </main>
+  <footer>Built by Faijas Thacharakkal · <a href="https://github.com/itsmefaijas/amount-in-words-gcc">Source on GitHub</a> · MIT</footer>
+  <script src="words.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

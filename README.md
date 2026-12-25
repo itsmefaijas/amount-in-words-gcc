@@ -1,0 +1,37 @@
+# Amount in Words (GCC)
+
+Write any Gulf currency amount in **English and Arabic words**, ready for a cheque, invoice or receipt.
+
+**Live demo:** https://itsmefaijas.github.io/amount-in-words-gcc/
+
+| Currency | Minor unit | Example |
+|---|---|---|
+| OMR | 1000 baisa | 3,500.250 → *Three Thousand Five Hundred Omani Rials and Two Hundred Fifty Baisa Only* / *فقط ثلاثة آلاف وخمسمائة ريال عماني ومائتان وخمسون بيسة لا غير* |
+| AED | 100 fils | 1,250.75 → *One Thousand Two Hundred Fifty UAE Dirhams and Seventy-Five Fils Only* |
+| SAR, QAR | 100 halala / dirham | |
+| BHD, KWD | 1000 fils | |
+
+- Arabic numbers agree with the gender of the noun (ثلاثة for masculine, ثلاث for feminine, إحدى وعشرون, and so on)
+- Exact parsing with no floating-point rounding; Arabic-Indic digits accepted
+- "Only / فقط … لا غير" and CAPITALS options, copy buttons, shareable link (`?a=1250.75&c=AED`)
+- Up to 999,999,999,999
+- No server, no tracking, works offline
+
+## Use the library
+
+```js
+const { toWords } = require('./words.js');
+toWords('3500.250', 'OMR').ar; // فقط ثلاثة آلاف وخمسمائة ريال عماني ومائتان وخمسون بيسة لا غير
+```
+
+In the browser, include `words.js` and call `AmountWords.toWords(...)`.
+
+## Tests
+
+```bash
+node --test
+```
+
+## License
+
+MIT © Faijas Thacharakkal
