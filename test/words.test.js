@@ -55,3 +55,23 @@ test('parser accepts Arabic-Indic digits and rejects bad input', () => {
   assert.throws(() => W.parse('1000000000000', 2));
   assert.throws(() => W.toWords('1', 'XYZ'));
 });
+
+test('Indian rupees in lakh and crore', () => {
+  assert.equal(W.enNumberIndian(1250000), 'twelve lakh fifty thousand');
+  assert.equal(W.enNumberIndian(35000000), 'three crore fifty lakh');
+  assert.equal(W.enNumberIndian(123456789012), 'twelve thousand three hundred forty-five crore sixty-seven lakh eighty-nine thousand twelve');
+  const r = W.toWords('1250000.50', 'INR');
+  assert.equal(r.en, 'Twelve Lakh Fifty Thousand Indian Rupees and Fifty Paise Only'); assert.equal(r.figures, '12,50,000.50');
+  assert.equal(W.toWords('1250000', 'INR', { system: 'international' }).en, 'One Million Two Hundred Fifty Thousand Indian Rupees Only');
+  assert.match(W.toWords('3', 'INR').ar, /ثلاث روبية هندية/);
+});
+
+test('more currencies, figures, wrapping, batch', () => {
+  assert.equal(W.toWords('1.01', 'GBP').en, 'One Pound Sterling and One Penny Only');
+  assert.equal(W.toWords('20.5', 'USD').en, 'Twenty US Dollars and Fifty Cents Only');
+  assert.equal(W.figures(3500, 250, 3), '3,500.250'); assert.equal(W.figures(999, 5, 2), '999.05'); assert.equal(W.figures(1234567, 0, 0, true), '12,34,567');
+  assert.deepEqual(W.wrapLines('Three Thousand Five Hundred Omani Rials and Two Hundred Fifty Baisa Only', 40), ['Three Thousand Five Hundred Omani Rials', 'and Two Hundred Fifty Baisa Only']);
+  const b = W.batch('100\nabc\n2.5', 'AED');
+  assert.equal(b.length, 3); assert.equal(b[0].en, 'One Hundred UAE Dirhams Only'); assert.ok(b[1].error); assert.equal(b[2].figures, '2.50');
+  assert.match(W.csv(b), /^\uFEFFAmount,Figures,English,Arabic\r\n100,100\.00,One Hundred UAE Dirhams Only,/);
+});

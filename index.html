@@ -31,12 +31,17 @@
             <option value="QAR">QAR, Qatari Riyal (2 decimals)</option>
             <option value="BHD">BHD, Bahraini Dinar (3 decimals)</option>
             <option value="KWD">KWD, Kuwaiti Dinar (3 decimals)</option>
+            <option value="INR">INR, Indian Rupee (2 decimals)</option>
+            <option value="USD">USD, US Dollar (2 decimals)</option>
+            <option value="EUR">EUR, Euro (2 decimals)</option>
+            <option value="GBP">GBP, Pound Sterling (2 decimals)</option>
           </select>
         </label>
       </div>
       <div class="checks">
         <label><input type="checkbox" id="only" checked> Add "Only" / فقط … لا غير</label>
         <label><input type="checkbox" id="upper"> English in CAPITALS</label>
+        <label id="sysWrap" hidden><input type="checkbox" id="intl"> Use million instead of lakh and crore</label>
       </div>
       <p id="error" class="error" role="alert" hidden></p>
     </form>
@@ -46,6 +51,29 @@
       <h2>العربية</h2>
       <div class="outrow" dir="rtl"><output id="ar" lang="ar"></output><button type="button" data-copy="ar">نسخ</button></div>
       <p class="muted" id="digits"></p>
+    </section>
+    <section class="card">
+      <h2>Cheque preview</h2>
+      <div class="row">
+        <label class="field"><span>Pay to</span><input id="payee" placeholder="Name of the person or company"></label>
+        <label class="field"><span>Date</span><input id="cdate" type="date"></label>
+        <label class="field"><span>Characters per line</span><select id="lineLen"><option value="40">40</option><option value="50" selected>50</option><option value="60">60</option></select></label>
+        <label class="field"><span>Words on the cheque</span><select id="chLang"><option value="en">English</option><option value="ar">Arabic</option></select></label>
+      </div>
+      <div class="cheque" id="cheque">
+        <div class="chTop"><span>Date: <b id="chDate"></b></span></div>
+        <div class="chLine">Pay <b id="chPayee">…</b></div>
+        <div class="chWords" id="chWords"></div>
+        <div class="chBox" id="chFig"></div>
+      </div>
+      <p class="muted">A layout to check how the words break across the lines of your cheque book. Print it on plain paper, not on the cheque.</p>
+      <button type="button" id="printCheque">Print preview</button>
+    </section>
+    <section class="card">
+      <h2>Many amounts at once</h2>
+      <label class="field"><span>One amount per line</span><textarea id="batchIn" rows="5" placeholder="1250.500&#10;780&#10;15.250"></textarea></label>
+      <div class="row"><button type="button" id="batchGo">Write them all</button><button type="button" id="batchCsv" disabled>Download CSV (opens in Excel)</button></div>
+      <div class="tablewrap"><table class="batch"><tbody id="batchOut"></tbody></table></div>
     </section>
     <section class="card">
       <h2>Notes</h2>
