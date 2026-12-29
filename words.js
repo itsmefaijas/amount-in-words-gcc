@@ -10,13 +10,12 @@
 
   // gender of the Arabic noun: 'm' or 'f'
   var CURRENCIES = {
-    OMR: { decimals: 3, en: ['Omani Rial', 'Omani Rials', 'Baisa', 'Baisa'], ar: ['ريال عماني', 'بيسة'], arGender: ['m', 'f'] },
+    OMR: { decimals: 3, label: 'RO', en: ['Omani Rial', 'Omani Rials', 'Baisa', 'Baisa'], ar: ['ريال عماني', 'بيسة'], arGender: ['m', 'f'] },
     AED: { decimals: 2, en: ['UAE Dirham', 'UAE Dirhams', 'Fil', 'Fils'], ar: ['درهم إماراتي', 'فلس'], arGender: ['m', 'm'] },
     SAR: { decimals: 2, en: ['Saudi Riyal', 'Saudi Riyals', 'Halala', 'Halalas'], ar: ['ريال سعودي', 'هللة'], arGender: ['m', 'f'] },
     QAR: { decimals: 2, en: ['Qatari Riyal', 'Qatari Riyals', 'Dirham', 'Dirhams'], ar: ['ريال قطري', 'درهم'], arGender: ['m', 'm'] },
     BHD: { decimals: 3, en: ['Bahraini Dinar', 'Bahraini Dinars', 'Fil', 'Fils'], ar: ['دينار بحريني', 'فلس'], arGender: ['m', 'm'] },
     KWD: { decimals: 3, en: ['Kuwaiti Dinar', 'Kuwaiti Dinars', 'Fil', 'Fils'], ar: ['دينار كويتي', 'فلس'], arGender: ['m', 'm'] },
-    INR: { decimals: 2, indian: true, en: ['Indian Rupee', 'Indian Rupees', 'Paisa', 'Paise'], ar: ['روبية هندية', 'بيسة'], arGender: ['f', 'f'] },
     USD: { decimals: 2, en: ['US Dollar', 'US Dollars', 'Cent', 'Cents'], ar: ['دولار أمريكي', 'سنت'], arGender: ['m', 'm'] },
     EUR: { decimals: 2, en: ['Euro', 'Euros', 'Cent', 'Cents'], ar: ['يورو', 'سنت'], arGender: ['m', 'm'] },
     GBP: { decimals: 2, en: ['Pound Sterling', 'Pounds Sterling', 'Penny', 'Pence'], ar: ['جنيه إسترليني', 'بنس'], arGender: ['m', 'm'] }
@@ -124,7 +123,7 @@
 
     // English
     var enParts = [];
-    var enN = c.indian && opts.system !== 'international' ? enNumberIndian : enNumber;
+    var enN = enNumber;
     if (p.whole > 0 || p.minor === 0) enParts.push(enN(p.whole) + ' ' + (p.whole === 1 ? c.en[0] : c.en[1]));
     if (p.minor > 0) enParts.push(enNumber(p.minor) + ' ' + (p.minor === 1 ? c.en[2] : c.en[3]));
     var en = enParts.map(cap).join(' and ') + (only ? ' Only' : '');
@@ -141,25 +140,13 @@
     var ar = arParts.join(' و');
     if (only) ar = 'فقط ' + ar + ' لا غير';
 
-    return { en: en, ar: ar, whole: p.whole, minor: p.minor, decimals: c.decimals, figures: figures(p.whole, p.minor, c.decimals, c.indian && opts.system !== 'international') };
+    return { en: en, ar: ar, whole: p.whole, minor: p.minor, decimals: c.decimals, figures: figures(p.whole, p.minor, c.decimals) };
   }
 
 
-  /** English in the Indian system: lakh and crore. */
-  function enNumberIndian(n) {
-    if (n === 0) return 'zero';
-    var parts = [], crore = Math.floor(n / 1e7), rest = n % 1e7;
-    if (crore) parts.push((crore >= 1000 ? enNumberIndian(crore) : enBelow1000(crore)) + ' crore');
-    var lakh = Math.floor(rest / 1e5); rest %= 1e5; if (lakh) parts.push(enBelow1000(lakh) + ' lakh');
-    var th = Math.floor(rest / 1000); rest %= 1000; if (th) parts.push(enBelow1000(th) + ' thousand');
-    if (rest) parts.push(enBelow1000(rest));
-    return parts.join(' ');
-  }
-  /** Digits with grouping: 3,500.250 or 12,50,000.00 (Indian). */
-  function figures(whole, minor, decimals, indian) {
-    var s = String(whole), out;
-    if (indian && s.length > 3) { var last = s.slice(-3), rest = s.slice(0, -3); out = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + last; }
-    else out = s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  /** Digits with grouping: 3,500.250 */
+  function figures(whole, minor, decimals) {
+    var out = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     return out + (decimals ? '.' + String(minor).padStart(decimals, '0') : '');
   }
   /** Break words into lines of at most max characters, for the lines on a cheque. */
@@ -171,11 +158,13 @@
   /** Many amounts at once: one per line; returns rows with words or an error. */
   function batch(text, code, opts) {
     return String(text || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).map(function (line) {
-      try { var r = toWords(line, code, opts); return { input: line, figures: figures(r.whole, r.minor, r.decimals, CURRENCIES[code].indian), en: r.en, ar: r.ar }; }
+      try { var r = toWords(line, code, opts); return { input: line, figures: figures(r.whole, r.minor, r.decimals), en: r.en, ar: r.ar }; }
       catch (e) { return { input: line, error: e.message }; }
     });
   }
   function csv(rows) { var q = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }; return '\uFEFF' + ['Amount,Figures,English,Arabic'].concat(rows.map(function (r) { return [r.input, r.figures || '', r.en || r.error, r.ar || ''].map(q).join(','); })).join('\r\n'); }
 
-  return { enNumberIndian: enNumberIndian, figures: figures, wrapLines: wrapLines, batch: batch, csv: csv, CURRENCIES: CURRENCIES, parse: parse, enNumber: enNumber, arNumber: arNumber, toWords: toWords };
+  /** Label shown next to the figures: RO for the Omani rial, the code for the rest. */
+  function label(code) { var c = CURRENCIES[code]; return c && c.label || code; }
+  return { label: label, figures: figures, wrapLines: wrapLines, batch: batch, csv: csv, CURRENCIES: CURRENCIES, parse: parse, enNumber: enNumber, arNumber: arNumber, toWords: toWords };
 });
